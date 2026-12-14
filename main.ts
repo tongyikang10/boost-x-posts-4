@@ -23,11 +23,18 @@ if (new Set(posts).size !== posts.length) {
   console.error('POSTS.json lists the same post twice; each post must answer a different make.fun post');
   process.exit(1);
 }
+const handles = new Set<string>();
 for (const post of posts) {
-  if (!/^https:\/\/x\.com\/[A-Za-z0-9_]+\/status\/\d+$/.test(post)) {
+  const match = /^https:\/\/x\.com\/([A-Za-z0-9_]+)\/status\/\d+$/.exec(post);
+  if (!match) {
     console.error(`POSTS.json entry is not an X post address: ${post}`);
     process.exit(1);
   }
+  handles.add(match[1].toLowerCase());
+}
+if (handles.size !== 1) {
+  console.error('POSTS.json posts must all come from one X account');
+  process.exit(1);
 }
 
 mkdirSync(OUTPUT_DIR, { recursive: true });
